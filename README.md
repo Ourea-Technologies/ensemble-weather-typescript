@@ -203,17 +203,30 @@ go straight to a map library: no camelCase and no renames (for example
 
 ## More examples
 
-| Example                                                   | Shows                                                                   |
-| --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [`quickstart.ts`](examples/quickstart.ts)                 | the program above, anonymous                                            |
-| [`point-forecast.ts`](examples/point-forecast.ts)         | a forecast at coordinates with elevation (Pro key from `OUREA_API_KEY`) |
-| [`chance-of-snow.ts`](examples/chance-of-snow.ts)         | several `prob` terms in one call, with their windows and member counts  |
-| [`storm-total.ts`](examples/storm-total.ts)               | `totals` window distributions for precipitation and snowfall            |
-| [`search-and-catalog.ts`](examples/search-and-catalog.ts) | search, then page through the catalog with the cursor                   |
-| [`current-and-alerts.ts`](examples/current-and-alerts.ts) | current conditions and active alerts for a location                     |
-| [`error-handling.ts`](examples/error-handling.ts)         | catching an out-of-coverage error by its type; reading rate-limit state |
-| [`units.ts`](examples/units.ts)                           | the same forecast in metric and imperial                                |
-| [`snow-report.ts`](examples/snow-report.ts)               | `explore` rankings, a season to date, and the run-by-run snow trend     |
+| Example                                                                           | Shows                                                                   |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [`quickstart.ts`](examples/quickstart.ts)                                         | the program above, anonymous                                            |
+| [`point-forecast.ts`](examples/point-forecast.ts)                                 | a forecast at coordinates with elevation (Pro key from `OUREA_API_KEY`) |
+| [`chance-of-snow.ts`](examples/chance-of-snow.ts)                                 | several `prob` terms in one call, with their windows and member counts  |
+| [`storm-total.ts`](examples/storm-total.ts)                                       | `totals` window distributions for precipitation and snowfall            |
+| [`search-and-catalog.ts`](examples/search-and-catalog.ts)                         | search, then page through the catalog with the cursor                   |
+| [`current-and-alerts.ts`](examples/current-and-alerts.ts)                         | current conditions and active alerts for a location                     |
+| [`error-handling.ts`](examples/error-handling.ts)                                 | catching an out-of-coverage error by its type; reading rate-limit state |
+| [`units.ts`](examples/units.ts)                                                   | the same forecast in metric and imperial                                |
+| [`snow-report.ts`](examples/snow-report.ts)                                       | `explore` rankings, a season to date, and the run-by-run snow trend     |
+| [`forecast-by-location.ts`](examples/forecast-by-location.ts)                     | a named location's forecast by state and slug, hourly and daily         |
+| [`horizon.ts`](examples/horizon.ts)                                               | `maxHours`, `maxDays` and `includePast`, and what `applied` served      |
+| [`daily-only.ts`](examples/daily-only.ts)                                         | daily rows and the snow outlook only (`hourly: false`)                  |
+| [`elevations.ts`](examples/elevations.ts)                                         | a forecast at every named elevation of a ski area                       |
+| [`plume.ts`](examples/plume.ts)                                                   | every member, every hour (`members: true`, base layer only)             |
+| [`nowcast.ts`](examples/nowcast.ts)                                               | the base forecast with the live nowcast hours laid over it              |
+| [`models.ts`](examples/models.ts)                                                 | per-model means, the available runs and a pinned run (Pro key)          |
+| [`current-and-alerts-coordinates.ts`](examples/current-and-alerts-coordinates.ts) | current conditions and alerts at coordinates (Pro key)                  |
+| [`nearby.ts`](examples/nearby.ts)                                                 | the nearest locations to a location and to a coordinate                 |
+| [`catalog-detail.ts`](examples/catalog-detail.ts)                                 | catalog detail of a location, the state lists and a station             |
+| [`etag.ts`](examples/etag.ts)                                                     | ETag revalidation: the second call is a 304 from the local cache        |
+| [`api-key.ts`](examples/api-key.ts)                                               | sending a key, and the `AuthenticationError` a wrong key raises         |
+| [`attribution.ts`](examples/attribution.ts)                                       | every data source with its licence, credit and notices                  |
 
 Run them all against a local mock of the API with `npm run build && npm run examples`.
 

@@ -135,8 +135,21 @@ function alerts() {
 
 const outside = (lat, lon) => !(lat >= 24 && lat <= 50 && lon >= -125 && lon <= -66);
 
-function route(path, params) {
+function route(path, params, apiKey) {
+  // The wrong key api-key.ts sends: a test stub's fixed string, not a secret.
+  // eslint-disable-next-line security/detect-possible-timing-attacks -- mock server, no real key
+  if (apiKey === 'not-a-real-key') return [401, load('error-invalid-key')];
   if (/^\/api\/v1\/locations\/[^/]+\/[^/]+$/.test(path)) return [200, forecast(params)];
+  if (/^\/api\/v1\/locations\/[^/]+\/[^/]+\/nearby$/.test(path)) return [200, load('nearby')];
+  if (path === '/api/v1/nearby') return [200, load('nearby-point')];
+  if (path === '/api/v1/runs') return [200, load('runs')];
+  if (path === '/api/v1/catalog/stations') {
+    const station = load('catalog-station-detail');
+    return [200, { items: [station], next_cursor: null }];
+  }
+  if (/^\/api\/v1\/catalog\/stations\/[^/]+$/.test(path)) {
+    return [200, load('catalog-station-detail')];
+  }
   if (/^\/api\/v1\/locations\/[^/]+\/[^/]+\/current$/.test(path)) {
     return [200, current(params.get('units') ?? 'metric')];
   }
@@ -194,7 +207,7 @@ function route(path, params) {
 export function startMockServer(port = 0) {
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-    const [status, body] = route(url.pathname, url.searchParams);
+    const [status, body] = route(url.pathname, url.searchParams, req.headers['x-api-key']);
     const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=0' };
     if (req.headers['x-api-key'] !== undefined) {
       Object.assign(headers, {

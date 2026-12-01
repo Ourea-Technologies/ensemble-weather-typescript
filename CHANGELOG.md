@@ -6,6 +6,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Examples for the remaining docs tasks: `forecast-by-location`, `nearby`,
+  `catalog-detail`, `elevations`, `daily-only`, `plume`, `models`, `nowcast`,
+  `current-and-alerts-coordinates`, `horizon`, `etag`, `api-key` and
+  `attribution`. The examples' mock API serves the nearby, runs and station
+  catalog routes and answers a wrong key with 401, and `npm run examples`
+  runs every Pro-only example with a mock key too.
+
 ## [0.1.0] - 2026-11-27
 
 The first release on npm. Targets the v1 contract at ensemble-weather-spec
