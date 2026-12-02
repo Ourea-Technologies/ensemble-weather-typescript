@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
 ### Changed
 
 - Docs and examples follow the API's Free coordinate allowance (KAN-3847): a
@@ -159,5 +161,6 @@ The v1 contract as deployed (ensemble-weather-spec 8b85fea, KAN-1561).
 - ESM and CommonJS builds with types for both; zero runtime dependencies;
   Node.js 18+, browsers, Deno, Bun and Cloudflare Workers.
 
-[Unreleased]: https://github.com/Ourea-Technologies/ensemble-weather-typescript/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Ourea-Technologies/ensemble-weather-typescript/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Ourea-Technologies/ensemble-weather-typescript/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Ourea-Technologies/ensemble-weather-typescript/releases/tag/v0.1.0
