@@ -4,7 +4,7 @@
 import { AuthenticationError, Ourea } from 'ensemble-weather';
 
 if (!process.env.OUREA_API_KEY) {
-  console.log('api-key: set OUREA_API_KEY to a Pro key to run this example; skipping.');
+  console.log('api-key: set OUREA_API_KEY to your API key to run this example; skipping.');
   process.exit(0);
 }
 

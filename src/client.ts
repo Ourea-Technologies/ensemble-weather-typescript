@@ -701,7 +701,14 @@ export class Ourea {
     );
   }
 
-  /** The forecast at coordinates, with an optional elevation (operation `getPointForecast`; Pro). */
+  /**
+   * The forecast at coordinates, with an optional elevation (operation
+   * `getPointForecast`). Needs an API key: a free key gets 1,000 of these per
+   * UTC calendar month, then a `RateLimitError` with code
+   * `MONTHLY_QUOTA_EXCEEDED` until the month turns (its `retryAfter` is the
+   * seconds until then); a Pro key is unmetered. With no key the API answers
+   * `PRO_REQUIRED` (a `PermissionError`).
+   */
   async getPointForecast(
     point: PointWithElevation,
     options: ForecastOptions = {},

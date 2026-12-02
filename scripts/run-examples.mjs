@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Runs every program in examples/ against the local mock API (never the real
 // one), importing the BUILT package as a user would. Run `npm run build` first.
-// The Pro-only examples run twice: without a key (they must skip and exit 0)
-// and with a mock key.
+// The examples that use a key run twice: without one (they must skip, or take
+// the anonymous path, and exit 0) and with a mock key.
 
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -25,13 +25,14 @@ const env = { ...process.env, OUREA_BASE_URL: mock.url };
 delete env.OUREA_API_KEY;
 
 const runs = examples.map((file) => ({ file, env }));
-const PRO_ONLY = [
+const KEYED = [
   'api-key.ts',
   'current-and-alerts-coordinates.ts',
+  'error-handling.ts',
   'models.ts',
   'point-forecast.ts',
 ];
-for (const file of PRO_ONLY) runs.push({ file, env: { ...env, OUREA_API_KEY: 'ow_mock_pro_key' } });
+for (const file of KEYED) runs.push({ file, env: { ...env, OUREA_API_KEY: 'ow_mock_pro_key' } });
 
 let failed = 0;
 for (const { file, env: runEnv } of runs) {

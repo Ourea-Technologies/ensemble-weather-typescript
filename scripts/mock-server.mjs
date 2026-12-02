@@ -139,7 +139,20 @@ function route(path, params, apiKey) {
   // The wrong key api-key.ts sends: a test stub's fixed string, not a secret.
   // eslint-disable-next-line security/detect-possible-timing-attacks -- mock server, no real key
   if (apiKey === 'not-a-real-key') return [401, load('error-invalid-key')];
-  if (/^\/api\/v1\/locations\/[^/]+\/[^/]+$/.test(path)) return [200, forecast(params)];
+  if (/^\/api\/v1\/locations\/[^/]+\/[^/]+$/.test(path)) {
+    if (params.get('models') === 'true' && apiKey === undefined) {
+      return [
+        403,
+        {
+          error: 'PRO_REQUIRED',
+          message: '`models` requires a Pro subscription.',
+          request_id: 'mock-request',
+          doc_url: 'https://docs.oureawx.com/features/errors/#pro_required',
+        },
+      ];
+    }
+    return [200, forecast(params)];
+  }
   if (/^\/api\/v1\/locations\/[^/]+\/[^/]+\/nearby$/.test(path)) return [200, load('nearby')];
   if (path === '/api/v1/nearby') return [200, load('nearby-point')];
   if (path === '/api/v1/runs') return [200, load('runs')];

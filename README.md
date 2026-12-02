@@ -22,8 +22,55 @@ npm install ensemble-weather
 
 ## Quickstart
 
-No signup and no API key. This is [`examples/quickstart.ts`](examples/quickstart.ts),
-which CI runs on every change:
+A forecast at any coordinates in the forecast domain (CONUS), with a free API
+key. Create an account at https://oureawx.com/register, then make a key at
+https://oureawx.com/account, and export it:
+
+```sh
+export OUREA_API_KEY=ow_...
+```
+
+This is [`examples/point-forecast.ts`](examples/point-forecast.ts), which CI
+runs on every change:
+
+```ts
+// A forecast at coordinates with an elevation, with a free API key (1,000
+// coordinate forecasts a month). Make one at https://oureawx.com/account and
+// export it as OUREA_API_KEY; without one this example says so and exits 0.
+import { Ourea, median } from 'ensemble-weather';
+
+const apiKey = process.env.OUREA_API_KEY; // free API key, 1,000 coordinate forecasts a month
+if (!apiKey) {
+  console.log('point-forecast: set OUREA_API_KEY to your free API key to run this example.');
+  process.exit(0);
+}
+
+const ourea = new Ourea({ apiKey });
+const forecast = await ourea.getPointForecast(
+  { lat: 45.3311, lon: -121.6649, elevationM: 1661 },
+  { maxHours: 48 },
+);
+
+console.log(
+  `Resolved to ${String(forecast.point?.lat)}, ${String(forecast.point?.lon)} at ${String(forecast.point?.elevation)} m`,
+);
+for (const hour of forecast.series.timeseries?.slice(0, 6) ?? []) {
+  console.log(
+    `  ${hour.validTime}  median ${String(median(hour.ensemble.temperature))} ${forecast.units}  ${hour.conditionText}`,
+  );
+}
+```
+
+A free key gets **1,000 forecasts by coordinates per UTC calendar month**,
+shared by the account's keys. Past that, the call throws a `RateLimitError`
+with `code === 'MONTHLY_QUOTA_EXCEEDED'` (a `429`) until 00:00 UTC on the 1st;
+its `retryAfter` is the seconds until then. A Pro key is unmetered.
+
+### No key: named locations
+
+No signup and no key: forecasts for named locations (ski areas, passes,
+towns) are open to anonymous calls. This is
+[`examples/quickstart.ts`](examples/quickstart.ts):
 
 ```ts
 // Quickstart: an anonymous forecast for Mt. Hood Meadows, Oregon (no API key).
@@ -69,8 +116,15 @@ const ourea = new Ourea({ apiKey: 'ow_...' }); // or: OUREA_API_KEY=ow_... node 
 |                                                      | Anonymous                  | Free key                   | Pro key                                                               |
 | ---------------------------------------------------- | -------------------------- | -------------------------- | --------------------------------------------------------------------- |
 | Named-location forecasts, current conditions, alerts | 10-day horizon, latest run | 10-day horizon, latest run | 15-day horizon, past runs, per-model breakdowns, all member variables |
-| Forecasts at any coordinates (`getPointForecast`)    | no                         | no                         | yes                                                                   |
+| Forecasts at any coordinates (`getPointForecast`)    | no                         | 1,000 per month            | yes, unmetered                                                        |
+| Current conditions and alerts at coordinates         | no                         | no                         | yes                                                                   |
 | Search and catalog                                   | yes                        | yes                        | yes, larger list budgets                                              |
+
+Get a key: create an account at https://oureawx.com/register, then make a
+key at https://oureawx.com/account. The free key's 1,000 forecasts by
+coordinates reset at 00:00 UTC on the 1st of each month; past them the API
+answers `429 MONTHLY_QUOTA_EXCEEDED`. A key on a Plus or Founder account is a
+free key.
 
 See [pricing](https://oureawx.com/pricing). Search, catalog details and
 attribution are always sent **without** the key, even when you have one, so
@@ -185,7 +239,7 @@ go straight to a map library: no camelCase and no renames (for example
 
 | Method on `Ourea`                                                                                         | Route                                                                                                              | Access         |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------- |
-| `getForecast`, `getPointForecast`                                                                         | a named location's forecast; one at coordinates                                                                    | anonymous; Pro |
+| `getForecast`, `getPointForecast`                                                                         | a named location's forecast; one at coordinates                                                                    | anonymous; key |
 | `getCurrent`, `getPointCurrent`                                                                           | current conditions (a mountain pass also gets `pass`)                                                              | anonymous; Pro |
 | `getAlerts`, `getPointAlerts`                                                                             | active alerts                                                                                                      | anonymous; Pro |
 | `getNearby`, `getPointNearby`                                                                             | nearby locations                                                                                                   | anonymous      |
@@ -203,30 +257,30 @@ go straight to a map library: no camelCase and no renames (for example
 
 ## More examples
 
-| Example                                                                           | Shows                                                                   |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [`quickstart.ts`](examples/quickstart.ts)                                         | the program above, anonymous                                            |
-| [`point-forecast.ts`](examples/point-forecast.ts)                                 | a forecast at coordinates with elevation (Pro key from `OUREA_API_KEY`) |
-| [`chance-of-snow.ts`](examples/chance-of-snow.ts)                                 | several `prob` terms in one call, with their windows and member counts  |
-| [`storm-total.ts`](examples/storm-total.ts)                                       | `totals` window distributions for precipitation and snowfall            |
-| [`search-and-catalog.ts`](examples/search-and-catalog.ts)                         | search, then page through the catalog with the cursor                   |
-| [`current-and-alerts.ts`](examples/current-and-alerts.ts)                         | current conditions and active alerts for a location                     |
-| [`error-handling.ts`](examples/error-handling.ts)                                 | catching an out-of-coverage error by its type; reading rate-limit state |
-| [`units.ts`](examples/units.ts)                                                   | the same forecast in metric and imperial                                |
-| [`snow-report.ts`](examples/snow-report.ts)                                       | `explore` rankings, a season to date, and the run-by-run snow trend     |
-| [`forecast-by-location.ts`](examples/forecast-by-location.ts)                     | a named location's forecast by state and slug, hourly and daily         |
-| [`horizon.ts`](examples/horizon.ts)                                               | `maxHours`, `maxDays` and `includePast`, and what `applied` served      |
-| [`daily-only.ts`](examples/daily-only.ts)                                         | daily rows and the snow outlook only (`hourly: false`)                  |
-| [`elevations.ts`](examples/elevations.ts)                                         | a forecast at every named elevation of a ski area                       |
-| [`plume.ts`](examples/plume.ts)                                                   | every member, every hour (`members: true`, base layer only)             |
-| [`nowcast.ts`](examples/nowcast.ts)                                               | the base forecast with the live nowcast hours laid over it              |
-| [`models.ts`](examples/models.ts)                                                 | per-model means, the available runs and a pinned run (Pro key)          |
-| [`current-and-alerts-coordinates.ts`](examples/current-and-alerts-coordinates.ts) | current conditions and alerts at coordinates (Pro key)                  |
-| [`nearby.ts`](examples/nearby.ts)                                                 | the nearest locations to a location and to a coordinate                 |
-| [`catalog-detail.ts`](examples/catalog-detail.ts)                                 | catalog detail of a location, the state lists and a station             |
-| [`etag.ts`](examples/etag.ts)                                                     | ETag revalidation: the second call is a 304 from the local cache        |
-| [`api-key.ts`](examples/api-key.ts)                                               | sending a key, and the `AuthenticationError` a wrong key raises         |
-| [`attribution.ts`](examples/attribution.ts)                                       | every data source with its licence, credit and notices                  |
+| Example                                                                           | Shows                                                                                                                                          |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`point-forecast.ts`](examples/point-forecast.ts)                                 | the quickstart above: a forecast at coordinates with elevation (free key from `OUREA_API_KEY`)                                                 |
+| [`quickstart.ts`](examples/quickstart.ts)                                         | a named location, anonymous (no key)                                                                                                           |
+| [`chance-of-snow.ts`](examples/chance-of-snow.ts)                                 | several `prob` terms in one call, with their windows and member counts                                                                         |
+| [`storm-total.ts`](examples/storm-total.ts)                                       | `totals` window distributions for precipitation and snowfall                                                                                   |
+| [`search-and-catalog.ts`](examples/search-and-catalog.ts)                         | search, then page through the catalog with the cursor                                                                                          |
+| [`current-and-alerts.ts`](examples/current-and-alerts.ts)                         | current conditions and active alerts for a location                                                                                            |
+| [`error-handling.ts`](examples/error-handling.ts)                                 | `PRO_REQUIRED` on a Pro-only option (`models: true`), recognising `MONTHLY_QUOTA_EXCEEDED`, an out-of-coverage error; reading rate-limit state |
+| [`units.ts`](examples/units.ts)                                                   | the same forecast in metric and imperial                                                                                                       |
+| [`snow-report.ts`](examples/snow-report.ts)                                       | `explore` rankings, a season to date, and the run-by-run snow trend                                                                            |
+| [`forecast-by-location.ts`](examples/forecast-by-location.ts)                     | a named location's forecast by state and slug, hourly and daily                                                                                |
+| [`horizon.ts`](examples/horizon.ts)                                               | `maxHours`, `maxDays` and `includePast`, and what `applied` served                                                                             |
+| [`daily-only.ts`](examples/daily-only.ts)                                         | daily rows and the snow outlook only (`hourly: false`)                                                                                         |
+| [`elevations.ts`](examples/elevations.ts)                                         | a forecast at every named elevation of a ski area                                                                                              |
+| [`plume.ts`](examples/plume.ts)                                                   | every member, every hour (`members: true`, base layer only)                                                                                    |
+| [`nowcast.ts`](examples/nowcast.ts)                                               | the base forecast with the live nowcast hours laid over it                                                                                     |
+| [`models.ts`](examples/models.ts)                                                 | per-model means, the available runs and a pinned run (Pro key)                                                                                 |
+| [`current-and-alerts-coordinates.ts`](examples/current-and-alerts-coordinates.ts) | current conditions and alerts at coordinates (Pro key)                                                                                         |
+| [`nearby.ts`](examples/nearby.ts)                                                 | the nearest locations to a location and to a coordinate                                                                                        |
+| [`catalog-detail.ts`](examples/catalog-detail.ts)                                 | catalog detail of a location, the state lists and a station                                                                                    |
+| [`etag.ts`](examples/etag.ts)                                                     | ETag revalidation: the second call is a 304 from the local cache                                                                               |
+| [`api-key.ts`](examples/api-key.ts)                                               | sending a key, and the `AuthenticationError` a wrong key raises                                                                                |
+| [`attribution.ts`](examples/attribution.ts)                                       | every data source with its licence, credit and notices                                                                                         |
 
 Run them all against a local mock of the API with `npm run build && npm run examples`.
 
@@ -244,7 +298,7 @@ a 400 is about, when named) and, on 429, `retryAfter` seconds:
 | `NotFoundError`        | `not_found`        | no such location or station (404, 410)                             |
 | `InvalidRequestError`  | `invalid_request`  | the server rejected a parameter (400)                              |
 | `OutsideCoverageError` | `outside_coverage` | `OUTSIDE_COVERAGE` (404): the point is outside the domain          |
-| `RateLimitError`       | `rate_limited`     | over a budget (429)                                                |
+| `RateLimitError`       | `rate_limited`     | over a budget (429), including `MONTHLY_QUOTA_EXCEEDED`            |
 | `UnavailableError`     | `unavailable`      | the server could not answer (5xx)                                  |
 | `ConnectionError`      | `connection`       | no response: DNS, TLS, reset, or the 30 s per-attempt timeout      |
 | `UsageError`           | `usage`            | refused before sending: an invalid term, an unserved quantile pair |
@@ -262,7 +316,8 @@ Connection errors (except TLS verification failures), 429, 502, 503 and 504
 are retried up to `maxRetries` (default 2) times, waiting exactly `Retry-After`
 (on 429, 503 and 504) when the server sends one of 60 s or less (more than that is returned
 immediately as the error), else full-jitter backoff from 0.5 s up to 8 s.
-Nothing else is retried. Every call takes `{ signal }` to cancel it.
+So `MONTHLY_QUOTA_EXCEEDED`, whose `Retry-After` is the seconds until the
+month turns, is thrown at once rather than waited out. Nothing else is retried. Every call takes `{ signal }` to cancel it.
 
 Each result has a non-enumerable `meta` with `rateLimit` (`limit`,
 `remaining`, `reset`, `policy` from the `RateLimit-*` headers), `requestId`

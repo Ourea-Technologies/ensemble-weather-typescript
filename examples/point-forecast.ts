@@ -1,13 +1,15 @@
-// A forecast at coordinates with an elevation (Pro). Reads the key from
-// OUREA_API_KEY and exits quietly without one.
+// A forecast at coordinates with an elevation, with a free API key (1,000
+// coordinate forecasts a month). Make one at https://oureawx.com/account and
+// export it as OUREA_API_KEY; without one this example says so and exits 0.
 import { Ourea, median } from 'ensemble-weather';
 
-if (!process.env.OUREA_API_KEY) {
-  console.log('point-forecast: set OUREA_API_KEY to a Pro key to run this example; skipping.');
+const apiKey = process.env.OUREA_API_KEY; // free API key, 1,000 coordinate forecasts a month
+if (!apiKey) {
+  console.log('point-forecast: set OUREA_API_KEY to your free API key to run this example.');
   process.exit(0);
 }
 
-const ourea = new Ourea();
+const ourea = new Ourea({ apiKey });
 const forecast = await ourea.getPointForecast(
   { lat: 45.3311, lon: -121.6649, elevationM: 1661 },
   { maxHours: 48 },
