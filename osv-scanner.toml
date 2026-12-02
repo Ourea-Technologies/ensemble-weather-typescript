@@ -6,3 +6,8 @@
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2026-12-27T00:00:00Z
 reason = "dev-only, via typedoc 0.28.20 (newest), which requires minimatch ^10.2.5; typedoc matches only this repo's own typedoc.json globs, so attacker-supplied patterns can't reach it; remove when typedoc takes minimatch 11 (Harrison, 2026-11-27)"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2026-12-27T00:00:00Z
+reason = "dev-only, the same minimatch 10.2.6 under typedoc 0.28.20 (newest), which requires ^10.2.5 and crashes on minimatch 11 (mini.matchOne is not a function); the advisory is in minimatch.escape(), which typedoc never calls; every other minimatch in the lock is 11.0.8, which has the fix; remove with GHSA-g3hv-75wg-m249 when typedoc takes minimatch 11 (2026-12-02)"
