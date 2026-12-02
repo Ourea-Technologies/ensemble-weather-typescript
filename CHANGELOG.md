@@ -6,6 +6,19 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Docs and examples follow the API's Free coordinate allowance (KAN-3847): a
+  free API key gets 1,000 forecasts by coordinates per UTC calendar month,
+  then `429 MONTHLY_QUOTA_EXCEEDED`. The README quickstart now leads with
+  `examples/point-forecast.ts`, a coordinate forecast with a free key from
+  `OUREA_API_KEY`, and keeps the anonymous named-location quickstart as the
+  no-signup path. `examples/error-handling.ts` shows `PRO_REQUIRED` on a
+  Pro-only option (`models: true`) and recognises `MONTHLY_QUOTA_EXCEEDED` by
+  `RateLimitError` and its `code`. The `getPointForecast` doc comment no
+  longer says it needs Pro. The examples' mock API refuses anonymous
+  `models=true` with `403 PRO_REQUIRED`. No SDK behaviour change.
+
 ### Added
 
 - Examples for the remaining docs tasks: `forecast-by-location`, `nearby`,
