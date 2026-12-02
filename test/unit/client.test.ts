@@ -37,7 +37,7 @@ describe('configuration', () => {
     const h = harness([{ body: body('attribution') }], { userAgent: 'my-app/2.1' });
     await h.client.getAttribution();
     expect(h.sent[0]?.headers.get('User-Agent')).toMatch(
-      /^ensemble-weather-typescript\/0\.1\.0 \(Node\.js\/\d+\.\d+\.\d+\) my-app\/2\.1$/,
+      /^ensemble-weather-typescript\/0\.1\.1 \(Node\.js\/\d+\.\d+\.\d+\) my-app\/2\.1$/,
     );
   });
 

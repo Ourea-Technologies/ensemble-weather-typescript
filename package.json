@@ -1,6 +1,6 @@
 {
   "name": "ensemble-weather",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official TypeScript/JavaScript SDK for the Ourea probabilistic weather API: ensemble forecasts with probabilities, window totals and full quantile ranges.",
   "keywords": [
     "ourea",
